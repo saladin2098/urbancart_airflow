@@ -1,4 +1,4 @@
-"""T5: load a business date into the warehouse.
+"""T5-T6: load a business date into the warehouse and build the mart.
 `conn` is a DB-API connection, e.g. PostgresHook(postgres_conn_id="urbancart_dw").get_conn()."""
 from __future__ import annotations
 
@@ -105,3 +105,24 @@ def load_sales(conn, business_date: dt.date, batches: dict) -> None:
             INSERT INTO urbancart.load_audit (business_date, store_id, file_name, rows_read,
                                               rows_loaded, rows_rejected, duplicates)
             VALUES (%s, %s, %s, %s, %s, %s, %s)""", audit)
+
+
+def build_daily_summary(conn, business_date: dt.date) -> None:
+    """T6. (Re)build daily_store_sales for this business day."""
+    with transaction(conn) as cur:
+        cur.execute("DELETE FROM urbancart.daily_store_sales WHERE business_date = %s", (business_date,))
+
+        cur.execute("""
+            INSERT INTO urbancart.daily_store_sales (business_date, store_id, receipts, items,
+                                                     gross_amount, refunds_amount, net_amount)
+            SELECT a.business_date,
+                   a.store_id,
+                   count(DISTINCT s.receipt_id) FILTER (WHERE s.qty > 0),
+                   coalesce(sum(s.qty)     FILTER (WHERE s.qty > 0), 0),
+                   coalesce(sum(s.amount)  FILTER (WHERE s.qty > 0), 0),
+                   coalesce(-sum(s.amount) FILTER (WHERE s.qty < 0), 0),
+                   coalesce(sum(s.amount), 0)
+            FROM urbancart.load_audit a
+            LEFT JOIN urbancart.sales_lines s USING (business_date, store_id)
+            WHERE a.business_date = %s
+            GROUP BY a.business_date, a.store_id""", (business_date,))
