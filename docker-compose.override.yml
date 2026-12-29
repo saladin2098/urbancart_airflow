@@ -1,0 +1,5 @@
+# Local override: port 5434 is taken on this machine by a native PostgreSQL 17,
+# so the warehouse is published on 5441 instead.
+services:
+  postgres:
+    ports: !override ["5441:5432"]
