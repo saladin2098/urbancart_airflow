@@ -1,4 +1,4 @@
-"""T8-T10: the DAG itself, run with dag.test() inside the Airflow container (see GUIDE.md).
+"""T8-T10: the DAG itself, run with dag.test() inside the Airflow container (tools/run_dag_tests.sh).
 Uses a temporary landing zone and the test database, never the real ones."""
 import datetime as dt
 import json
