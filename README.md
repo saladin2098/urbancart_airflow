@@ -169,3 +169,27 @@ Your code is graded **automatically**, out of 100 points (the points of each tas
   the Postgres provider, psycopg2, pendulum, pandas). You don't need pandas this week.
 - AI tools are allowed for learning and help. You must be able to explain every line in the defense.
 - Questions: ask in the discussion group. Answers are shared with everyone.
+
+## Screenshots
+
+The Airflow UI shows times in the browser's time zone (UTC+9), so 10:00 there is 06:00 in Tashkent.
+
+**1. Airflow is running and healthy**
+
+![Airflow home page](screenshots/01_airflow_home.png)
+
+**2. The catch-up: 14 runs, 13 succeeded and 1 failed**
+
+![DAG list with run results](screenshots/02_dag_runs.png)
+
+**3. Grid view: the failed day stops at `check_quality`**
+
+![Grid view of urbancart_daily](screenshots/03_grid.png)
+
+**4. Graph view: the tasks and their dependencies**
+
+![Graph view of urbancart_daily](screenshots/04_graph.png)
+
+**5. The run of 8 December (business day 7 December) fails the quality gate, so nothing is published**
+
+![Log of the failed check_quality task](screenshots/05_failed_quality_gate.png)
